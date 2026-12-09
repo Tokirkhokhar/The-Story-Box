@@ -3,7 +3,6 @@ import { appConfig } from './app.config';
 import { getOsEnvOptional } from './env.config';
 
 const isDevelopment = appConfig.environment === 'development';
-console.log('DB host:', process.env.DATABASE_HOST, '| SSL:', process.env.DATABASE_SSL);
 export const databaseConfig: TypeOrmModuleOptions = {
   type: 'postgres',
   host: getOsEnvOptional('DATABASE_HOST') ?? 'localhost',
