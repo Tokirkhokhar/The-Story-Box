@@ -10,7 +10,8 @@ async function bootstrap() {
 
   logger.log(`Allowed CORS origins: ${JSON.stringify(appConfig.allowedOrigins)}`);
   app.enableCors({
-    origin: appConfig.allowedOrigins
+    origin: appConfig.allowedOrigins,
+    credentials: true,
   });
 
   app.useGlobalPipes(
