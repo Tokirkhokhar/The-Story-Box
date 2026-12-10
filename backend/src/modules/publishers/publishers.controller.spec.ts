@@ -8,7 +8,13 @@ import { PublishingStatus } from '../../enums';
 
 describe('PublishersController', () => {
   let controller: PublishersController;
-  let service: jest.Mocked<PublishersService>;
+  let service: {
+    create: jest.Mock;
+    findAll: jest.Mock;
+    findOne: jest.Mock;
+    update: jest.Mock;
+    remove: jest.Mock;
+  };
 
   const mockPublisher: Publisher = Object.assign(new Publisher(), {
     id: 'pub_1234567890',
@@ -21,24 +27,25 @@ describe('PublishersController', () => {
   });
 
   beforeEach(async () => {
+    service = {
+      create: jest.fn(),
+      findAll: jest.fn(),
+      findOne: jest.fn(),
+      update: jest.fn(),
+      remove: jest.fn(),
+    };
+
     const module: TestingModule = await Test.createTestingModule({
       controllers: [PublishersController],
       providers: [
         {
           provide: PublishersService,
-          useValue: {
-            create: jest.fn(),
-            findAll: jest.fn(),
-            findOne: jest.fn(),
-            update: jest.fn(),
-            remove: jest.fn(),
-          },
+          useValue: service,
         },
       ],
     }).compile();
 
     controller = module.get<PublishersController>(PublishersController);
-    service = module.get(PublishersService);
   });
 
   describe('create', () => {
@@ -82,7 +89,7 @@ describe('PublishersController', () => {
     it('delegates update to PublishersService', async () => {
       const dto: UpdatePublisherDto = { name: 'Updated Publisher' };
       const updatedPublisher = { ...mockPublisher, name: 'Updated Publisher' };
-      service.update.mockResolvedValue(updatedPublisher as Publisher);
+      service.update.mockResolvedValue(updatedPublisher);
 
       const result = await controller.update('pub_1234567890', dto);
 

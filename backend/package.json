@@ -78,7 +78,7 @@
     "coverageDirectory": "../coverage",
     "testEnvironment": "node",
     "moduleNameMapper": {
-      "^@thi.ng/ksuid$": "<rootDir>/../test/ksuid-mock.js"
+      "^@thi.ng/ksuid$": "<rootDir>/../test/ksuid-mock.ts"
     }
   }
 }

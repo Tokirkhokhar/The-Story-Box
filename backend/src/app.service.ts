@@ -11,7 +11,7 @@ export interface HealthResponse {
 export class AppService {
   private readonly logger = new Logger(AppService.name);
 
-  constructor(private readonly dataSource: DataSource) { }
+  constructor(private readonly dataSource: DataSource) {}
 
   getHello(): string {
     return 'Hello World!';
@@ -32,8 +32,11 @@ export class AppService {
         database: 'connected',
       };
     } catch (error: unknown) {
-      const errorMessage = error instanceof Error ? error.message : String(error);
-      this.logger.warn(`Health check failed - Database unavailable: ${errorMessage}`);
+      const errorMessage =
+        error instanceof Error ? error.message : String(error);
+      this.logger.warn(
+        `Health check failed - Database unavailable: ${errorMessage}`,
+      );
       return {
         status: 'error',
         message: 'Backend is running but database is unavailable',

@@ -1,4 +1,13 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Query,
+} from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { BookAuthorsService } from './book-authors.service';
 import { CreateBookAuthorDto } from './dto/create-book-author.dto';
@@ -28,7 +37,10 @@ export class BookAuthorsController {
   }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body() updateBookAuthorDto: UpdateBookAuthorDto) {
+  update(
+    @Param('id') id: string,
+    @Body() updateBookAuthorDto: UpdateBookAuthorDto,
+  ) {
     return this.bookAuthorsService.update(id, updateBookAuthorDto);
   }
 

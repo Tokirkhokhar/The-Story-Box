@@ -13,20 +13,23 @@ describe('database.helper', () => {
 
   describe('startTransaction', () => {
     it('connects and starts transaction on queryRunner', async () => {
+      const connect = jest.fn().mockResolvedValue(undefined);
+      const startTransactionMock = jest.fn().mockResolvedValue(undefined);
       const mockQueryRunner = {
-        connect: jest.fn().mockResolvedValue(undefined),
-        startTransaction: jest.fn().mockResolvedValue(undefined),
+        connect,
+        startTransaction: startTransactionMock,
       } as unknown as QueryRunner;
 
+      const createQueryRunner = jest.fn().mockReturnValue(mockQueryRunner);
       const mockDataSource = {
-        createQueryRunner: jest.fn().mockReturnValue(mockQueryRunner),
+        createQueryRunner,
       } as unknown as DataSource;
 
       const runner = await startTransaction(mockDataSource);
 
-      expect(mockDataSource.createQueryRunner).toHaveBeenCalled();
-      expect(mockQueryRunner.connect).toHaveBeenCalled();
-      expect(mockQueryRunner.startTransaction).toHaveBeenCalled();
+      expect(createQueryRunner).toHaveBeenCalled();
+      expect(connect).toHaveBeenCalled();
+      expect(startTransactionMock).toHaveBeenCalled();
       expect(runner).toBe(mockQueryRunner);
     });
   });

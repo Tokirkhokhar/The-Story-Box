@@ -50,7 +50,10 @@ export class BookAuthorsService {
     });
   }
 
-  async update(id: string, updateBookAuthorDto: UpdateBookAuthorDto): Promise<BookAuthor> {
+  async update(
+    id: string,
+    updateBookAuthorDto: UpdateBookAuthorDto,
+  ): Promise<BookAuthor> {
     const bookAuthor = await this.findOne(id);
     Object.assign(bookAuthor, updateBookAuthorDto);
     return await this.bookAuthorRepository.save(bookAuthor);

@@ -8,7 +8,13 @@ import { PublishingStatus } from '../../enums';
 
 describe('AuthorsController', () => {
   let controller: AuthorsController;
-  let service: jest.Mocked<AuthorsService>;
+  let service: {
+    create: jest.Mock;
+    findAll: jest.Mock;
+    findOne: jest.Mock;
+    update: jest.Mock;
+    remove: jest.Mock;
+  };
 
   const mockAuthor: Author = Object.assign(new Author(), {
     id: 'au_1234567890',
@@ -22,24 +28,25 @@ describe('AuthorsController', () => {
   });
 
   beforeEach(async () => {
+    service = {
+      create: jest.fn(),
+      findAll: jest.fn(),
+      findOne: jest.fn(),
+      update: jest.fn(),
+      remove: jest.fn(),
+    };
+
     const module: TestingModule = await Test.createTestingModule({
       controllers: [AuthorsController],
       providers: [
         {
           provide: AuthorsService,
-          useValue: {
-            create: jest.fn(),
-            findAll: jest.fn(),
-            findOne: jest.fn(),
-            update: jest.fn(),
-            remove: jest.fn(),
-          },
+          useValue: service,
         },
       ],
     }).compile();
 
     controller = module.get<AuthorsController>(AuthorsController);
-    service = module.get(AuthorsService);
   });
 
   describe('create', () => {
@@ -83,7 +90,7 @@ describe('AuthorsController', () => {
     it('delegates update to AuthorsService', async () => {
       const dto: UpdateAuthorDto = { fullName: 'Updated Name' };
       const updatedAuthor = { ...mockAuthor, fullName: 'Updated Name' };
-      service.update.mockResolvedValue(updatedAuthor as Author);
+      service.update.mockResolvedValue(updatedAuthor);
 
       const result = await controller.update('au_1234567890', dto);
 
