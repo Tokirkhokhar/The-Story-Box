@@ -29,7 +29,10 @@ export class PublishersService {
     return publisher;
   }
 
-  async update(id: string, updatePublisherDto: UpdatePublisherDto): Promise<Publisher> {
+  async update(
+    id: string,
+    updatePublisherDto: UpdatePublisherDto,
+  ): Promise<Publisher> {
     const publisher = await this.findOne(id);
     Object.assign(publisher, updatePublisherDto);
     return await this.publisherRepository.save(publisher);

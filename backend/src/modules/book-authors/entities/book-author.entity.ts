@@ -28,7 +28,9 @@ export class BookAuthor extends BaseEntity {
   @JoinColumn({ name: 'bookId' })
   book: Book;
 
-  @ManyToOne(() => Author, (author) => author.bookAuthors, { onDelete: 'CASCADE' })
+  @ManyToOne(() => Author, (author) => author.bookAuthors, {
+    onDelete: 'CASCADE',
+  })
   @JoinColumn({ name: 'authorId' })
   author: Author;
 }

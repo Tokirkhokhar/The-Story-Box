@@ -10,10 +10,7 @@ export const databaseConfig: TypeOrmModuleOptions = {
   username: getOsEnvOptional('DATABASE_USER') ?? 'postgres',
   password: getOsEnvOptional('DATABASE_PASSWORD') ?? 'postgres',
   database: getOsEnvOptional('DATABASE_NAME') ?? 'thestorybox_db',
-  ssl:
-    getOsEnvOptional('DATABASE_SSL')
-      ? { rejectUnauthorized: false }
-      : false,
+  ssl: getOsEnvOptional('DATABASE_SSL') ? { rejectUnauthorized: false } : false,
   synchronize: isDevelopment,
   migrationsRun: !isDevelopment,
   autoLoadEntities: true,

@@ -8,7 +8,9 @@ async function bootstrap() {
   const logger = new Logger('Bootstrap');
   const app = await NestFactory.create(AppModule);
 
-  logger.log(`Allowed CORS origins: ${JSON.stringify(appConfig.allowedOrigins)}`);
+  logger.log(
+    `Allowed CORS origins: ${JSON.stringify(appConfig.allowedOrigins)}`,
+  );
   app.enableCors({
     origin: appConfig.allowedOrigins,
     credentials: true,
