@@ -1,16 +1,23 @@
 import { NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
 import { BookAuthorsService } from './book-authors.service';
 import { CreateBookAuthorDto } from './dto/create-book-author.dto';
 import { UpdateBookAuthorDto } from './dto/update-book-author.dto';
 import { BookAuthor } from './entities/book-author.entity';
+import { Author } from '../authors/entities/author.entity';
+import { Book } from '../books/entities/book.entity';
 import { AuthorRole } from '../../enums';
 
 describe('BookAuthorsService', () => {
   let service: BookAuthorsService;
-  let repository: jest.Mocked<Repository<BookAuthor>>;
+  let repository: {
+    create: jest.Mock;
+    save: jest.Mock;
+    find: jest.Mock;
+    findOne: jest.Mock;
+    remove: jest.Mock;
+  };
 
   const mockBookAuthor: BookAuthor = Object.assign(new BookAuthor(), {
     id: 'bkau_1234567890',
@@ -18,31 +25,32 @@ describe('BookAuthorsService', () => {
     authorId: 'au_1234567890',
     role: AuthorRole.AUTHOR,
     displayOrder: 1,
-    book: null as any,
-    author: null as any,
+    book: null as unknown as Book,
+    author: null as unknown as Author,
     createdAt: new Date(),
     updatedAt: new Date(),
   });
 
   beforeEach(async () => {
+    repository = {
+      create: jest.fn(),
+      save: jest.fn(),
+      find: jest.fn(),
+      findOne: jest.fn(),
+      remove: jest.fn(),
+    };
+
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         BookAuthorsService,
         {
           provide: getRepositoryToken(BookAuthor),
-          useValue: {
-            create: jest.fn(),
-            save: jest.fn(),
-            find: jest.fn(),
-            findOne: jest.fn(),
-            remove: jest.fn(),
-          },
+          useValue: repository,
         },
       ],
     }).compile();
 
     service = module.get<BookAuthorsService>(BookAuthorsService);
-    repository = module.get(getRepositoryToken(BookAuthor));
   });
 
   describe('create', () => {
@@ -128,7 +136,7 @@ describe('BookAuthorsService', () => {
       const updatedRecord = { ...mockBookAuthor, displayOrder: 2 };
 
       repository.findOne.mockResolvedValue(mockBookAuthor);
-      repository.save.mockResolvedValue(updatedRecord as BookAuthor);
+      repository.save.mockResolvedValue(updatedRecord);
 
       const result = await service.update('bkau_1234567890', dto);
 

@@ -4,11 +4,20 @@ import { BookAuthorsService } from './book-authors.service';
 import { CreateBookAuthorDto } from './dto/create-book-author.dto';
 import { UpdateBookAuthorDto } from './dto/update-book-author.dto';
 import { BookAuthor } from './entities/book-author.entity';
+import { Author } from '../authors/entities/author.entity';
+import { Book } from '../books/entities/book.entity';
 import { AuthorRole } from '../../enums';
 
 describe('BookAuthorsController', () => {
   let controller: BookAuthorsController;
-  let service: jest.Mocked<BookAuthorsService>;
+  let service: {
+    create: jest.Mock;
+    findAll: jest.Mock;
+    findOne: jest.Mock;
+    findByBookId: jest.Mock;
+    update: jest.Mock;
+    remove: jest.Mock;
+  };
 
   const mockBookAuthor: BookAuthor = Object.assign(new BookAuthor(), {
     id: 'bkau_1234567890',
@@ -16,32 +25,33 @@ describe('BookAuthorsController', () => {
     authorId: 'au_1234567890',
     role: AuthorRole.AUTHOR,
     displayOrder: 1,
-    book: null as any,
-    author: null as any,
+    book: null as unknown as Book,
+    author: null as unknown as Author,
     createdAt: new Date(),
     updatedAt: new Date(),
   });
 
   beforeEach(async () => {
+    service = {
+      create: jest.fn(),
+      findAll: jest.fn(),
+      findOne: jest.fn(),
+      findByBookId: jest.fn(),
+      update: jest.fn(),
+      remove: jest.fn(),
+    };
+
     const module: TestingModule = await Test.createTestingModule({
       controllers: [BookAuthorsController],
       providers: [
         {
           provide: BookAuthorsService,
-          useValue: {
-            create: jest.fn(),
-            findAll: jest.fn(),
-            findOne: jest.fn(),
-            findByBookId: jest.fn(),
-            update: jest.fn(),
-            remove: jest.fn(),
-          },
+          useValue: service,
         },
       ],
     }).compile();
 
     controller = module.get<BookAuthorsController>(BookAuthorsController);
-    service = module.get(BookAuthorsService);
   });
 
   describe('create', () => {
@@ -94,7 +104,7 @@ describe('BookAuthorsController', () => {
     it('delegates update to BookAuthorsService', async () => {
       const dto: UpdateBookAuthorDto = { displayOrder: 2 };
       const updatedRecord = { ...mockBookAuthor, displayOrder: 2 };
-      service.update.mockResolvedValue(updatedRecord as BookAuthor);
+      service.update.mockResolvedValue(updatedRecord);
 
       const result = await controller.update('bkau_1234567890', dto);
 

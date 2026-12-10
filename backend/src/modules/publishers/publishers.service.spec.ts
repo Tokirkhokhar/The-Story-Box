@@ -1,7 +1,6 @@
 import { NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
 import { CreatePublisherDto } from './dto/create-publisher.dto';
 import { UpdatePublisherDto } from './dto/update-publisher.dto';
 import { Publisher } from './entities/publisher.entity';
@@ -10,7 +9,13 @@ import { PublishingStatus } from '../../enums';
 
 describe('PublishersService', () => {
   let service: PublishersService;
-  let repository: jest.Mocked<Repository<Publisher>>;
+  let repository: {
+    create: jest.Mock;
+    save: jest.Mock;
+    find: jest.Mock;
+    findOne: jest.Mock;
+    remove: jest.Mock;
+  };
 
   const mockPublisher: Publisher = Object.assign(new Publisher(), {
     id: 'pub_1234567890',
@@ -23,24 +28,25 @@ describe('PublishersService', () => {
   });
 
   beforeEach(async () => {
+    repository = {
+      create: jest.fn(),
+      save: jest.fn(),
+      find: jest.fn(),
+      findOne: jest.fn(),
+      remove: jest.fn(),
+    };
+
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         PublishersService,
         {
           provide: getRepositoryToken(Publisher),
-          useValue: {
-            create: jest.fn(),
-            save: jest.fn(),
-            find: jest.fn(),
-            findOne: jest.fn(),
-            remove: jest.fn(),
-          },
+          useValue: repository,
         },
       ],
     }).compile();
 
     service = module.get<PublishersService>(PublishersService);
-    repository = module.get(getRepositoryToken(Publisher));
   });
 
   describe('create', () => {
@@ -99,7 +105,7 @@ describe('PublishersService', () => {
       const updatedPublisher = { ...mockPublisher, name: 'Updated Publisher' };
 
       repository.findOne.mockResolvedValue(mockPublisher);
-      repository.save.mockResolvedValue(updatedPublisher as Publisher);
+      repository.save.mockResolvedValue(updatedPublisher);
 
       const result = await service.update('pub_1234567890', dto);
 

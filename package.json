@@ -9,12 +9,11 @@
   },
   "lint-staged": {
     "backend/**/*.{ts,js}": [
-      "lint",
-      "eslint --fix",
+      "pnpm eslint --cache --ext ts,tsx --fix --quiet",
       "prettier --write"
     ],
     "frontend/**/*.{ts,tsx,js,jsx}": [
-      "eslint --fix",
+      "pnpm eslint --cache --ext ts,tsx --fix --quiet",
       "prettier --write"
     ],
     "*.{json,md,yml,yaml,css}": [

@@ -8,7 +8,13 @@ import { PublishingStatus } from '../../enums';
 
 describe('BooksController', () => {
   let controller: BooksController;
-  let service: jest.Mocked<BooksService>;
+  let service: {
+    create: jest.Mock;
+    findAll: jest.Mock;
+    findOne: jest.Mock;
+    update: jest.Mock;
+    remove: jest.Mock;
+  };
 
   const mockBook: Book = Object.assign(new Book(), {
     id: 'bk_1234567890',
@@ -21,24 +27,25 @@ describe('BooksController', () => {
   });
 
   beforeEach(async () => {
+    service = {
+      create: jest.fn(),
+      findAll: jest.fn(),
+      findOne: jest.fn(),
+      update: jest.fn(),
+      remove: jest.fn(),
+    };
+
     const module: TestingModule = await Test.createTestingModule({
       controllers: [BooksController],
       providers: [
         {
           provide: BooksService,
-          useValue: {
-            create: jest.fn(),
-            findAll: jest.fn(),
-            findOne: jest.fn(),
-            update: jest.fn(),
-            remove: jest.fn(),
-          },
+          useValue: service,
         },
       ],
     }).compile();
 
     controller = module.get<BooksController>(BooksController);
-    service = module.get(BooksService);
   });
 
   describe('create', () => {
@@ -82,7 +89,7 @@ describe('BooksController', () => {
     it('delegates update to BooksService', async () => {
       const dto: UpdateBookDto = { title: 'Updated Title' };
       const updatedBook = { ...mockBook, title: 'Updated Title' };
-      service.update.mockResolvedValue(updatedBook as Book);
+      service.update.mockResolvedValue(updatedBook);
 
       const result = await controller.update('bk_1234567890', dto);
 

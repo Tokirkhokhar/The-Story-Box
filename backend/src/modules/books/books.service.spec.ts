@@ -1,7 +1,6 @@
 import { NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
 import { BooksService } from './books.service';
 import { CreateBookDto } from './dto/create-book.dto';
 import { UpdateBookDto } from './dto/update-book.dto';
@@ -10,7 +9,13 @@ import { PublishingStatus } from '../../enums';
 
 describe('BooksService', () => {
   let service: BooksService;
-  let repository: jest.Mocked<Repository<Book>>;
+  let repository: {
+    create: jest.Mock;
+    save: jest.Mock;
+    find: jest.Mock;
+    findOne: jest.Mock;
+    remove: jest.Mock;
+  };
 
   const mockBook: Book = Object.assign(new Book(), {
     id: 'bk_1234567890',
@@ -23,24 +28,25 @@ describe('BooksService', () => {
   });
 
   beforeEach(async () => {
+    repository = {
+      create: jest.fn(),
+      save: jest.fn(),
+      find: jest.fn(),
+      findOne: jest.fn(),
+      remove: jest.fn(),
+    };
+
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         BooksService,
         {
           provide: getRepositoryToken(Book),
-          useValue: {
-            create: jest.fn(),
-            save: jest.fn(),
-            find: jest.fn(),
-            findOne: jest.fn(),
-            remove: jest.fn(),
-          },
+          useValue: repository,
         },
       ],
     }).compile();
 
     service = module.get<BooksService>(BooksService);
-    repository = module.get(getRepositoryToken(Book));
   });
 
   describe('create', () => {
@@ -112,7 +118,7 @@ describe('BooksService', () => {
       const updatedBook = { ...mockBook, title: 'Updated Title' };
 
       repository.findOne.mockResolvedValue(mockBook);
-      repository.save.mockResolvedValue(updatedBook as Book);
+      repository.save.mockResolvedValue(updatedBook);
 
       const result = await service.update('bk_1234567890', dto);
 

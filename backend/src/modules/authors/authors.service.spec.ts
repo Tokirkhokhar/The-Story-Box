@@ -1,7 +1,6 @@
 import { NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
 import { AuthorsService } from './authors.service';
 import { CreateAuthorDto } from './dto/create-author.dto';
 import { UpdateAuthorDto } from './dto/update-author.dto';
@@ -10,7 +9,13 @@ import { PublishingStatus } from '../../enums';
 
 describe('AuthorsService', () => {
   let service: AuthorsService;
-  let repository: jest.Mocked<Repository<Author>>;
+  let repository: {
+    create: jest.Mock;
+    save: jest.Mock;
+    find: jest.Mock;
+    findOne: jest.Mock;
+    remove: jest.Mock;
+  };
 
   const mockAuthor: Author = Object.assign(new Author(), {
     id: 'au_1234567890',
@@ -24,24 +29,25 @@ describe('AuthorsService', () => {
   });
 
   beforeEach(async () => {
+    repository = {
+      create: jest.fn(),
+      save: jest.fn(),
+      find: jest.fn(),
+      findOne: jest.fn(),
+      remove: jest.fn(),
+    };
+
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         AuthorsService,
         {
           provide: getRepositoryToken(Author),
-          useValue: {
-            create: jest.fn(),
-            save: jest.fn(),
-            find: jest.fn(),
-            findOne: jest.fn(),
-            remove: jest.fn(),
-          },
+          useValue: repository,
         },
       ],
     }).compile();
 
     service = module.get<AuthorsService>(AuthorsService);
-    repository = module.get(getRepositoryToken(Author));
   });
 
   describe('create', () => {
@@ -100,7 +106,7 @@ describe('AuthorsService', () => {
       const updatedAuthor = { ...mockAuthor, fullName: 'Updated Name' };
 
       repository.findOne.mockResolvedValue(mockAuthor);
-      repository.save.mockResolvedValue(updatedAuthor as Author);
+      repository.save.mockResolvedValue(updatedAuthor);
 
       const result = await service.update('au_1234567890', dto);
 
